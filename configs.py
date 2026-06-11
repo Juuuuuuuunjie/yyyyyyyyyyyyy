@@ -75,15 +75,15 @@ class TrainConfig:
     use_prefetch_loader: bool = True
     prefetch: int = 2
 
-    num_epochs: int = 50
+    num_epochs: int = 20
 
     lr: float = 1e-4
     weight_decay: float = 1e-5
 
     print_every: int = 5
 
-    save_path: str = "checkpoints/pretrain_real_set_best.pt"
-    vis_dir: str = "outputs/reconstruction_train"
+    save_path: str = "/mnt/tos/LargeScalePretrainResults/checkpoints/pretrain_checkpoint.pt"
+    vis_dir: str = "/mnt/tos/LargeScalePretrainResults/results/outputs/reconstruction_train"
 
 
 @dataclass

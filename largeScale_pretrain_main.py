@@ -380,6 +380,8 @@ def main():
     print("\n===== Start Training =====")
     best_val = float("inf")
 
+    ensure_dir_for_file(cfg.train.save_path)
+
     for epoch in range(cfg.train.num_epochs):
         print(f"\n===== Epoch {epoch + 1}/{cfg.train.num_epochs} =====")
 
@@ -402,18 +404,26 @@ def main():
 
         print(f"Epoch {epoch + 1}: train_loss={train_loss:.6f}, val_loss={val_loss:.6f}")
 
+        # 取 cfg.train.save_path 的目录和基础名
+        base_dir = os.path.dirname(cfg.train.save_path)
+        base_name = os.path.basename(cfg.train.save_path).replace(".pt", "")
+
+        save_path = os.path.join(base_dir, f"{base_name}_{epoch}.pt")
+
+        # 保存模型
+        torch.save(
+            {
+                "model_state_dict": model.state_dict(),
+                "config": cfg,
+                "shape_params": shape_params,
+            },
+            save_path,
+        )
+
+        print(f"Saved model to {save_path}")
+
         if val_loss < best_val:
             best_val = val_loss
-            ensure_dir_for_file(cfg.train.save_path)
-            torch.save(
-                {
-                    "model_state_dict": model.state_dict(),
-                    "config": cfg,
-                    "shape_params": shape_params,
-                },
-                cfg.train.save_path,
-            )
-            print(f"Saved best model to {cfg.train.save_path}")
 
     print("\n===== Visualizing Train Reconstruction =====")
     visualize_train_reconstruction(

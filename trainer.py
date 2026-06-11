@@ -1,23 +1,18 @@
 import torch
-
+import numpy as np
 from masking import generate_block_mask, apply_token_mask
 
 
 def build_batch_token_mask(batch_size, num_tokens, cfg, device):
-    masks = []
-    for _ in range(batch_size):
-        mask = generate_block_mask(
+    masks = np.stack([
+        generate_block_mask(
             num_tokens=num_tokens,
             mask_ratio=cfg.mask.mask_ratio,
         )
-        masks.append(mask)
+        for _ in range(batch_size)
+    ], axis=0)
 
-    return torch.as_tensor(
-        masks,
-        dtype=torch.float32,
-        device=device,
-    )
-
+    return torch.from_numpy(masks).float().to(device)
 
 
 def move_batch_to_device(batch, device):
